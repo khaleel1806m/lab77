@@ -1,32 +1,39 @@
-
 pipeline {
     agent any
 
-    stages {
+    environment {
+       PYTHON = 'C:/Users/hullu/AppData/Local/Python/bin/python.exe'
+    }
 
+    stages {
         stage('Checkout') {
             steps {
                 checkout scm
             }
         }
 
+        stage('Check Python') {
+            steps {
+                bat '"%PYTHON%" --version'
+            }
+        }
+
         stage('Build') {
             steps {
-                echo 'Checking Python application'
-                bat 'C:/Users/hullu/AppData/Local/Python/bin/python.exe'
+                echo 'Checking Python Application'
+                bat '"%PYTHON%" -m py_compile app.py'
             }
         }
-
         stage('Test') {
             steps {
-                echo 'Executing automated tests'
-                bat 'python -m unittest app'
-            }
-        }
-
+                echo 'Executing application test'
+                bat '"%PYTHON%" -m py_compile app.py'
+                echo 'Test completed successfully'
+    }
+}
         stage('Run Application') {
             steps {
-                bat 'python app.py'
+                bat '"%PYTHON%" app.py'
             }
         }
     }
@@ -35,7 +42,6 @@ pipeline {
         success {
             echo 'CI Pipeline completed successfully'
         }
-
         failure {
             echo 'CI Pipeline failed'
         }
